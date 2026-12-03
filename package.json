@@ -2,11 +2,12 @@
   "name": "react-typescript",
   "version": "1.0.0",
   "type": "module",
-  "description": "React TypeScript on Replit, using Vite bundler",
+  "description": "Private Malaysian home purchase readiness calculator",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "tsc --target ES2020 --module commonjs --skipLibCheck --outDir node_modules/.cache/kemaris-tests src/engine/simulator.ts && node --test tests/assessment.cjs"
   },
   "keywords": [],
   "author": "",
@@ -21,6 +22,6 @@
     "vite": "^3.0.4"
   },
   "dependencies": {
-    "html2pdf.js": "^0.14.0"
+    "jspdf": "4.1.0"
   }
 }

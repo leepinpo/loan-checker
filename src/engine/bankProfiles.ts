@@ -1,74 +1,33 @@
-// src/engine/bankProfiles.ts
-import type { BankProfile } from "../types/bank";
+export const REVIEWED = "3 December 2026";
+export const PIDM = "https://www.pidm.gov.my/my/finlit/manage-your-financial-commitments/what-is-debt-service-ratio";
+export const BNM = "https://www.bnm.gov.my/monetary-stability/opr-decisions";
+export const LTV = "https://www.bnm.gov.my/en/news-publications/all-news/deputy-governors-remarks-at-the-meeting-of-central-bank-and-monetary-authorities-of-the-organisation-of-islamic-cooperation-member-countries-malaysia-s-experience-in-macroprudential-policies-and-insights-on-financial-inclusion/";
+export const TENURE = "https://www.alliancebank.com.my/Alliance/media/Documents/Financing/Conventional-Mortgage-Housing-Loan-PDS.pdf";
 
-export const BANK_PROFILES: BankProfile[] = [
-  {
-    id: "maybank",
-    name: "Maybank",
-    dsrLimit: 0.7, // banks don't publish exact DSR publicly; keep 0.7 as baseline
-    maxTenureYears: 35,
-    maxEndAge: 70,
-    maxLTV: 0.9,
-    typicalInterestRate: 0.045,
-    ccTreatmentPercent: 0.05,
-    notes:
-      "Maybank calculator shows 35 years or up to age 70. Use 70% DSR baseline for simulation.",
-    source: "Maybank",
-    sourceRef: "https://www.maybank2u.com.my/WebBank/M2UHomeloanCalculator.html",
-  },
-  {
-    id: "cimb",
-    name: "CIMB",
-    dsrLimit: 0.7,
-    maxTenureYears: 35,
-    maxEndAge: 70,
-    maxLTV: 0.95, // some products show up to 95% inclusive of fees/promos
-    typicalInterestRate: 0.044,
-    ccTreatmentPercent: 0.05,
-    notes:
-      "CIMB advertises up to 95% financing on some packages; simulate with 95% as optimistic case.",
-    source: "CIMB",
-    sourceRef: "https://www.cimbpreferred.com.my/en/preferred-experience/banking-solutions/financing/home-loan.html",
-  },
-  {
-    id: "hlb",
-    name: "Hong Leong Bank",
-    dsrLimit: 0.7,
-    maxTenureYears: 35,
-    maxEndAge: 70,
-    maxLTV: 0.9,
-    typicalInterestRate: 0.046,
-    ccTreatmentPercent: 0.05,
-    notes:
-      "HLB notes 90% (residential) / 85% (non-residential) and tenure up to 35/age 70.",
-    source: "HLB",
-    sourceRef: "https://www.hlb.com.my/en/personal-banking/loans/property-loan/home-loan.html",
-  },
-  {
-    id: "rhb",
-    name: "RHB",
-    dsrLimit: 0.7,
-    maxTenureYears: 35,
-    maxEndAge: 70,
-    maxLTV: 0.9,
-    typicalInterestRate: 0.047,
-    ccTreatmentPercent: 0.05,
-    notes:
-      "RHB product pages list up to 90% + additional allowances for fees; assume 90% baseline.",
-    source: "RHB",
-    sourceRef: "https://www.rhbgroup.com/personal/home-loan/my1-full-flexi-home-loan/index.html",
-  },
-  {
-    id: "publicbank",
-    name: "Public Bank",
-    dsrLimit: 0.7,
-    maxTenureYears: 35,
-    maxEndAge: 70,
-    maxLTV: 0.9,
-    typicalInterestRate: 0.044,
-    ccTreatmentPercent: 0.05,
-    notes: "Public Bank public materials show 35-year tenures; rates vary by product.",
-    source: "Public Bank",
-    sourceRef: "https://www.pbebank.com/en/loans/home-loan-financing/",
-  },
+export const LPPSA = "LPPSA";
+export const LPPSA_LIMIT = "https://www.jpph.gov.my/v3/?lang=ms&page_id=10526";
+export const SPPM = "https://www.lppsa.gov.my/en/faq23";
+
+export interface RateProfile {
+  name: string;
+  basis: string;
+  source: string;
+  rate: (amount: number) => number; // Annual percentage points, e.g. 4.10
+}
+const standard = "RM350,000 / 30-year benchmark";
+export const banks: RateProfile[] = [
+  { name: "Maybank", basis: "Indicative housing rate", rate: () => 4.10,
+    source: "https://www.maybank2u.com.my/maybank2u/malaysia/en/personal/rates/blr_rates.page" },
+  { name: "Alliance Bank", basis: standard, rate: () => 4.11,
+    source: "https://www.alliancebank.com.my/Alliance/media/Pdf/published-standardised-base-rate-chart-15072025.pdf" },
+  { name: "CIMB", basis: "Published financing-amount tier", rate: amount => amount < 200000 ? 5.20 : amount <= 350000 ? 5.10 : amount <= 500000 ? 4.90 : 4.80,
+    source: "https://www.cimb.com.my/en/personal/help-support/rates-charges/interest-rates-charges/interest-rates/property-loan.html" },
+  { name: "Hong Leong Bank", basis: "Conventional / 30-year benchmark", rate: () => 4.50,
+    source: "https://www.hlb.com.my/en/personal-banking/help-support/product-faq/mortgage-loan-info-centre.html" },
+  { name: "Public Bank", basis: "HOME Plan / 35-year PDS example", rate: () => 4.10,
+    source: "https://www.pbebank.com/media/1wxbeeax/pds-home-en-bm.pdf" },
+  { name: "RHB", basis: standard, rate: () => 4.50,
+    source: "https://www.rhbgroup.com/-/media/Files/others/highlights/announcements/H20250710-2.pdf" },
+  { name: LPPSA, basis: "Public sector / fixed rate", rate: () => 4,
+    source: "https://www.malaysia.gov.my/categories/kewangan-percukaian/mengurus-pinjaman-kewangan/pembiayaan-perumahan-sektor-awam" },
 ];
